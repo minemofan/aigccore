@@ -37,7 +37,7 @@ public class TaskFlowOrderRepositoryImpl implements TaskFlowOrderRepository {
     @Override
     public void updateChainInfo(String id, String rootTaskId
             , List<String> runUpstreamTask, List<String> runDownstreamTask, String terminalTaskId, String extInfo) {
-        int num = taskFlowOrderMapper.updateChainInfo(id, rootTaskId, runUpstreamTask, runDownstreamTask, terminalTaskId, extInfo);
+        int num = taskFlowOrderMapper.updateChainInfo(id, rootTaskId, String.join(",", runUpstreamTask), String.join(",", runDownstreamTask), terminalTaskId, extInfo);
         log.info("[TaskFlowOrderRepository.updateChainInfo] 更新成功！num={}", num);
     }
 

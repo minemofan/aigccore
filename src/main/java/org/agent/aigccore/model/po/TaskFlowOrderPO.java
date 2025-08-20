@@ -47,7 +47,7 @@ public class TaskFlowOrderPO extends BasePOBaseModel {
 
     // ====== 其他
     private String env;
-    private String dt;
+    private Date dt;
     private String execSystem;
     private Integer autoTrigger;
 }

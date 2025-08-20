@@ -3,13 +3,11 @@ package org.agent.aigccore.dao.mappers;
 import org.agent.aigccore.model.po.TaskFlowOrderPO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-import org.springframework.stereotype.Component;
 
 import java.util.List;
 
 
 @Mapper
-@Component
 public interface TaskFlowOrderMapper {
 
     /**
@@ -75,8 +73,8 @@ public interface TaskFlowOrderMapper {
     int updateChainInfo(
             @Param("id") String id,
             @Param("rootTaskId") String rootTaskId,
-            @Param("runUpstreamTask") List<String> runUpstreamTask,
-            @Param("runDownstreamTask") List<String> runDownstreamTask,
+            @Param("runUpstreamTask") String runUpstreamTask,
+            @Param("runDownstreamTask") String runDownstreamTask,
             @Param("terminalTaskId") String terminalTaskId,
             @Param("extInfo") String extInfo
     );
