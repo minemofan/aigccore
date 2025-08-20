@@ -27,7 +27,7 @@ public class TaskFlowOrderRepositoryImpl implements TaskFlowOrderRepository {
     private TaskFlowOrderMapper taskFlowOrderMapper;
 
     @Override
-    public TaskFlowOrderBO load(String id, boolean lock) {
+    public TaskFlowOrderBO load(Long id, boolean lock) {
         if (lock) {
             return convert.formPO(taskFlowOrderMapper.lock(id));
         }
@@ -35,7 +35,7 @@ public class TaskFlowOrderRepositoryImpl implements TaskFlowOrderRepository {
     }
 
     @Override
-    public void updateChainInfo(String id, String rootTaskId
+    public void updateChainInfo(Long id, String rootTaskId
             , List<String> runUpstreamTask, List<String> runDownstreamTask, String terminalTaskId, String extInfo) {
         int num = taskFlowOrderMapper.updateChainInfo(id, rootTaskId, String.join(",", runUpstreamTask), String.join(",", runDownstreamTask), terminalTaskId, extInfo);
         log.info("[TaskFlowOrderRepository.updateChainInfo] 更新成功！num={}", num);

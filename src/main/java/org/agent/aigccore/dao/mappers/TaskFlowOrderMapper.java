@@ -16,7 +16,7 @@ public interface TaskFlowOrderMapper {
      * @param id 任务流订单 ID
      * @return 任务流订单实体
      */
-    TaskFlowOrderPO load(@Param("id") String id);
+    TaskFlowOrderPO load(@Param("id") Long id);
 
     /**
      * 根据 ID 查询任务流订单
@@ -24,7 +24,7 @@ public interface TaskFlowOrderMapper {
      * @param id 任务流订单 ID
      * @return 任务流订单实体
      */
-    TaskFlowOrderPO lock(@Param("id") String id);
+    TaskFlowOrderPO lock(@Param("id") Long id);
 
     /**
      * 根据 bizId 和 bizType 查询任务流订单列表
@@ -57,7 +57,7 @@ public interface TaskFlowOrderMapper {
      * @param id 任务流订单 ID
      * @return 删除记录数
      */
-    int delete(@Param("id") String id);
+    int delete(@Param("id") Long id);
 
     /**
      * 更新任务流订单的链信息
@@ -71,7 +71,7 @@ public interface TaskFlowOrderMapper {
      * @return 更新记录数
      */
     int updateChainInfo(
-            @Param("id") String id,
+            @Param("id") Long id,
             @Param("rootTaskId") String rootTaskId,
             @Param("runUpstreamTask") String runUpstreamTask,
             @Param("runDownstreamTask") String runDownstreamTask,
