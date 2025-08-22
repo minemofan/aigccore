@@ -3,18 +3,19 @@ package org.agent.aigccore.service;
 import org.agent.aigccore.model.po.UserInfoPO;
 import org.agent.aigccore.utils.JwtUtil;
 import org.agent.aigccore.utils.PasswordUtil;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import jakarta.annotation.Resource;
 
 import java.util.Date;
 
 @Service
 public class AuthService {
     
-    @Autowired
+    @Resource
     private UserService userService;
     
-    @Autowired
+    @Resource
     private JwtUtil jwtUtil;
     
     /**

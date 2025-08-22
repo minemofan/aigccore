@@ -3,10 +3,14 @@ package org.agent.aigccore.utils;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.security.Keys;
 import org.agent.aigccore.model.po.UserInfoPO;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
+
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
+
+import javax.crypto.SecretKey;
 
 import jakarta.annotation.PostConstruct;
 import java.util.Date;
@@ -17,7 +21,7 @@ import java.util.function.Function;
 @Component
 public class JwtUtil {
     
-    @Autowired
+    @Resource
     private PasswordEncoder passwordEncoder;
     
     private static PasswordEncoder staticPasswordEncoder;
@@ -31,7 +35,7 @@ public class JwtUtil {
     private static final long JWT_TOKEN_VALIDITY = 24 * 60 * 60;
     
     // 密钥
-    private static final String SECRET_KEY = "aigccoreSecretKey";
+    private static final SecretKey SECRET_KEY = Keys.secretKeyFor(SignatureAlgorithm.HS512);
     
     // 从令牌中获取用户名
     public String getUsernameFromToken(String token) {
@@ -51,7 +55,7 @@ public class JwtUtil {
     
     // 解析令牌
     private Claims getAllClaimsFromToken(String token) {
-        return Jwts.parser().setSigningKey(SECRET_KEY).parseClaimsJws(token).getBody();
+        return Jwts.parserBuilder().setSigningKey(SECRET_KEY).build().parseClaimsJws(token).getBody();
     }
     
     // 检查令牌是否过期
@@ -73,7 +77,7 @@ public class JwtUtil {
                 .setSubject(subject)
                 .setIssuedAt(new Date(System.currentTimeMillis()))
                 .setExpiration(new Date(System.currentTimeMillis() + JWT_TOKEN_VALIDITY * 1000))
-                .signWith(SignatureAlgorithm.HS512, SECRET_KEY)
+                .signWith(SECRET_KEY)
                 .compact();
     }
     

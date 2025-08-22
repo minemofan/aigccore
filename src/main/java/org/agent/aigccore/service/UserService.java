@@ -3,8 +3,9 @@ package org.agent.aigccore.service;
 import org.agent.aigccore.model.po.UserInfoPO;
 import org.agent.aigccore.dao.mappers.UserInfoMapper;
 import org.agent.aigccore.utils.PasswordUtil;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import jakarta.annotation.Resource;
 
 import java.util.Date;
 import java.util.List;
@@ -15,7 +16,7 @@ import java.util.List;
 @Service
 public class UserService {
     
-    @Autowired
+    @Resource
     private UserInfoMapper userInfoMapper;
     
     /**

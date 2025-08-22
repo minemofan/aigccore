@@ -3,8 +3,9 @@ package org.agent.aigccore.security;
 import org.agent.aigccore.model.po.UserInfoPO;
 import org.agent.aigccore.service.UserService;
 import org.agent.aigccore.utils.JwtUtil;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+
+import jakarta.annotation.Resource;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
@@ -19,10 +20,10 @@ import java.io.IOException;
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
     
-    @Autowired
+    @Resource
     private JwtUtil jwtUtil;
     
-    @Autowired
+    @Resource
     private UserService userService;
     
     @Override

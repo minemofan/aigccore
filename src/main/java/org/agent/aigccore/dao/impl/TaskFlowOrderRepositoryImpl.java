@@ -10,8 +10,9 @@ import org.agent.aigccore.dao.mappers.TaskFlowOrderMapper;
 import org.agent.aigccore.model.bo.TaskFlowOrderBO;
 import org.agent.aigccore.model.po.TaskFlowOrderPO;
 import org.agent.aigccore.utils.HostUtil;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+
+import jakarta.annotation.Resource;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -23,7 +24,7 @@ import static org.agent.aigccore.model.bo.TaskFlowOrderBO.convert;
 @Component
 public class TaskFlowOrderRepositoryImpl implements TaskFlowOrderRepository {
 
-    @Autowired
+    @Resource
     private TaskFlowOrderMapper taskFlowOrderMapper;
 
     @Override
