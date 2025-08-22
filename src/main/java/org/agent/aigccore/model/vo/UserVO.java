@@ -1,79 +1,65 @@
 package org.agent.aigccore.model.vo;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Getter;
+import lombok.Setter;
+
 import java.util.Date;
 
+/**
+ * 用户信息VO类
+ */
+@Setter
+@Getter
+@Schema(description = "用户信息")
 public class UserVO {
-    private String userId;
-    private String username;
-    private String email;
-    private String role;
-    private String status;
-    private Date lastLoginTime;
-    private Date gmtCreate;
-    private Date gmtModified;
-    
     // Getters and setters
-    public String getUserId() {
-        return userId;
-    }
+    /**
+     * 用户ID
+     */
+    @Schema(description = "用户ID", example = "user123")
+    private String userId;
     
-    public void setUserId(String userId) {
-        this.userId = userId;
-    }
+    /**
+     * 用户名
+     */
+    @Schema(description = "用户名", example = "admin")
+    private String username;
     
-    public String getUsername() {
-        return username;
-    }
+    /**
+     * 邮箱
+     */
+    @Schema(description = "邮箱", example = "admin@example.com")
+    private String email;
     
-    public void setUsername(String username) {
-        this.username = username;
-    }
+    /**
+     * 角色
+     */
+    @Schema(description = "角色", example = "ADMIN")
+    private String role;
     
-    public String getEmail() {
-        return email;
-    }
+    /**
+     * 状态
+     */
+    @Schema(description = "状态", example = "ACTIVE")
+    private String status;
     
-    public void setEmail(String email) {
-        this.email = email;
-    }
+    /**
+     * 最后登录时间
+     */
+    @Schema(description = "最后登录时间", example = "2024-01-01T10:00:00")
+    private Date lastLoginTime;
     
-    public String getRole() {
-        return role;
-    }
+    /**
+     * 创建时间
+     */
+    @Schema(description = "创建时间", example = "2024-01-01T00:00:00")
+    private Date gmtCreate;
     
-    public void setRole(String role) {
-        this.role = role;
-    }
-    
-    public String getStatus() {
-        return status;
-    }
-    
-    public void setStatus(String status) {
-        this.status = status;
-    }
-    
-    public Date getLastLoginTime() {
-        return lastLoginTime;
-    }
-    
-    public void setLastLoginTime(Date lastLoginTime) {
-        this.lastLoginTime = lastLoginTime;
-    }
-    
-    public Date getGmtCreate() {
-        return gmtCreate;
-    }
-    
-    public void setGmtCreate(Date gmtCreate) {
-        this.gmtCreate = gmtCreate;
-    }
-    
-    public Date getGmtModified() {
-        return gmtModified;
-    }
-    
-    public void setGmtModified(Date gmtModified) {
-        this.gmtModified = gmtModified;
-    }
+    /**
+     * 更新时间
+     */
+    @Schema(description = "更新时间", example = "2024-01-01T10:00:00")
+    private Date gmtModified;
+
 }

@@ -1,72 +1,86 @@
 package org.agent.aigccore.model.po;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.io.Serializable;
 import java.util.Date;
 
 /**
  * 用户信息实体类
  */
+@Schema(description = "用户信息实体")
 public class UserInfoPO implements Serializable {
     private static final long serialVersionUID = 1L;
     
     /**
      * 主键
      */
+    @Schema(description = "主键ID", example = "1")
     private Long id;
     
     /**
      * 用户ID
      */
+    @Schema(description = "用户ID", example = "user123")
     private String userId;
     
     /**
      * 用户名
      */
+    @Schema(description = "用户名", example = "admin")
     private String username;
     
     /**
      * 密码
      */
+    @Schema(description = "密码", example = "encrypted_password")
     private String password;
     
     /**
      * 邮箱
      */
+    @Schema(description = "邮箱", example = "admin@example.com")
     private String email;
     
     /**
      * 姓名
      */
+    @Schema(description = "姓名", example = "张三")
     private String name;
     
     /**
      * 身份证
      */
+    @Schema(description = "身份证号", example = "110101199001011234")
     private String idCard;
     
     /**
      * 状态
      */
+    @Schema(description = "状态", example = "ACTIVE")
     private String status;
     
     /**
      * 角色：USER-普通用户，ADMIN-管理员
      */
+    @Schema(description = "角色", example = "ADMIN")
     private String role;
     
     /**
      * 最后登录时间
      */
+    @Schema(description = "最后登录时间", example = "2024-01-01T10:00:00")
     private Date lastLoginTime;
     
     /**
      * 创建时间
      */
+    @Schema(description = "创建时间", example = "2024-01-01T00:00:00")
     private Date gmtCreate;
     
     /**
      * 更新时间
      */
+    @Schema(description = "更新时间", example = "2024-01-01T10:00:00")
     private Date gmtModified;
     
     // Getter和Setter方法

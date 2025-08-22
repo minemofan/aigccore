@@ -16,5 +16,12 @@ mybatis:
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+    doc-expansion: none
+    disable-swagger-default-url: true
   api-docs:
     path: /v3/api-docs
+    enabled: true
+  packages-to-scan: org.agent.aigccore.controller
+  paths-to-match: /api/**
