@@ -33,6 +33,12 @@ public class UserVO {
     private String email;
     
     /**
+     * 手机号
+     */
+    @Schema(description = "手机号", example = "13800138000")
+    private String phone;
+    
+    /**
      * 角色
      */
     @Schema(description = "角色", example = "ADMIN")

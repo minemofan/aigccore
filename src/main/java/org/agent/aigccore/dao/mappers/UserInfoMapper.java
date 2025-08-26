@@ -5,6 +5,7 @@ import org.apache.ibatis.annotations.Mapper;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 用户信息Mapper接口
@@ -84,4 +85,14 @@ public interface UserInfoMapper {
      * @return 影响行数
      */
     int resetPassword(String userId, String newPassword);
+
+    /**
+     * 分页查询用户
+     */
+    List<UserInfoPO> searchUsers(Map<String, Object> params);
+
+    /**
+     * 统计查询总数
+     */
+    long countSearchUsers(Map<String, Object> params);
 }

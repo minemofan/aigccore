@@ -9,6 +9,8 @@ import jakarta.annotation.Resource;
 
 import java.util.Date;
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * 用户服务类
@@ -140,6 +142,27 @@ public class UserService {
         return 0;
     }
     
+    /**
+     * 分页搜索用户
+     */
+    public List<UserInfoPO> searchUsers(String keyword, String role, String status, int page, int size) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("keyword", keyword);
+        params.put("role", role);
+        params.put("status", status);
+        params.put("limit", size);
+        params.put("offset", (page - 1) * size);
+        return userInfoMapper.searchUsers(params);
+    }
+
+    public long countSearchUsers(String keyword, String role, String status) {
+        Map<String, Object> params = new HashMap<>();
+        params.put("keyword", keyword);
+        params.put("role", role);
+        params.put("status", status);
+        return userInfoMapper.countSearchUsers(params);
+    }
+
     /**
      * 验证用户密码
      *

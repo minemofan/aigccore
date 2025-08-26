@@ -12,6 +12,7 @@ CREATE TABLE `t_user_info`
     `username`             varchar(50)     NOT NULL COMMENT '用户名',
     `password`             varchar(255)    NOT NULL COMMENT '密码',
     `email`                varchar(100)    NOT NULL COMMENT '邮箱',
+    `phone`                varchar(20)     DEFAULT NULL COMMENT '手机号',
     `name`                 varchar(32)     DEFAULT NULL COMMENT '姓名',
     `id_card`              varchar(32)     DEFAULT NULL COMMENT '身份证',
     `status`               varchar(32)     NOT NULL COMMENT 'CommonStatusEnum',
@@ -22,7 +23,8 @@ CREATE TABLE `t_user_info`
     PRIMARY KEY (`id`),
     UNIQUE KEY `uk_user_id` (`user_id`),
     UNIQUE KEY `uk_username` (`username`),
-    UNIQUE KEY `uk_email` (`email`)
+    UNIQUE KEY `uk_email` (`email`),
+    KEY `idx_phone` (`phone`)
 ) ENGINE = InnoDB
   DEFAULT CHARSET = utf8mb4
   COLLATE = utf8mb4_0900_ai_ci;

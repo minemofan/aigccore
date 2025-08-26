@@ -14,6 +14,7 @@ public class UserConverter {
         userVO.setUserId(userInfoPO.getUserId());
         userVO.setUsername(userInfoPO.getUsername());
         userVO.setEmail(userInfoPO.getEmail());
+        userVO.setPhone(userInfoPO.getPhone());
         userVO.setRole(userInfoPO.getRole());
         userVO.setStatus(userInfoPO.getStatus());
         userVO.setLastLoginTime(userInfoPO.getLastLoginTime());

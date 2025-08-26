@@ -9,6 +9,7 @@
         <result property="username" column="username" javaType="java.lang.String"/>
         <result property="password" column="password" javaType="java.lang.String"/>
         <result property="email" column="email" javaType="java.lang.String"/>
+        <result property="phone" column="phone" javaType="java.lang.String"/>
         <result property="name" column="name" javaType="java.lang.String"/>
         <result property="idCard" column="id_card" javaType="java.lang.String"/>
         <result property="status" column="status" javaType="java.lang.String"/>
@@ -19,7 +20,7 @@
     </resultMap>
 
     <sql id="UserInfoParam">
-        id, user_id, username, password, email, name, id_card, status, role, last_login_time, gmt_create, gmt_modified
+        id, user_id, username, password, email, phone, name, id_card, status, role, last_login_time, gmt_create, gmt_modified
     </sql>
 
     <!-- 根据用户ID查询用户信息 -->
@@ -48,8 +49,8 @@
 
     <!-- 新增用户信息 -->
     <insert id="insert" parameterType="org.agent.aigccore.model.po.UserInfoPO">
-        INSERT INTO t_user_info (user_id, username, password, email, name, id_card, status, role, last_login_time, gmt_create, gmt_modified)
-        VALUES (#{userId}, #{username}, #{password}, #{email}, #{name}, #{idCard}, #{status}, #{role}, #{lastLoginTime}, #{gmtCreate}, #{gmtModified})
+        INSERT INTO t_user_info (user_id, username, password, email, phone, name, id_card, status, role, last_login_time, gmt_create, gmt_modified)
+        VALUES (#{userId}, #{username}, #{password}, #{email}, #{phone}, #{name}, #{idCard}, #{status}, #{role}, #{lastLoginTime}, #{gmtCreate}, #{gmtModified})
     </insert>
 
     <!-- 更新用户信息 -->
@@ -58,6 +59,7 @@
         SET username = #{username},
             password = #{password},
             email = #{email},
+            phone = #{phone},
             name = #{name},
             id_card = #{idCard},
             status = #{status},
@@ -66,6 +68,52 @@
             gmt_modified = #{gmtModified}
         WHERE user_id = #{userId}
     </update>
+
+    <!-- 分页模糊查询用户（用户名/手机号/邮箱） -->
+    <select id="searchUsers" resultMap="UserInfoResult">
+        SELECT
+        <include refid="UserInfoParam"/>
+        FROM t_user_info
+        <where>
+            <if test="keyword != null and keyword != ''">
+                (
+                    username LIKE CONCAT('%', #{keyword}, '%')
+                    OR phone LIKE CONCAT('%', #{keyword}, '%')
+                    OR email LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+            <if test="role != null and role != ''">
+                AND role = #{role}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY gmt_create DESC
+        <if test="limit != null and offset != null">
+            LIMIT #{limit} OFFSET #{offset}
+        </if>
+    </select>
+
+    <select id="countSearchUsers" resultType="long">
+        SELECT COUNT(1)
+        FROM t_user_info
+        <where>
+            <if test="keyword != null and keyword != ''">
+                (
+                    username LIKE CONCAT('%', #{keyword}, '%')
+                    OR phone LIKE CONCAT('%', #{keyword}, '%')
+                    OR email LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+            <if test="role != null and role != ''">
+                AND role = #{role}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+    </select>
 
     <!-- 更新最后登录时间 -->
     <update id="updateLastLoginTime">

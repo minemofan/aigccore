@@ -42,6 +42,12 @@ public class UserInfoPO implements Serializable {
     private String email;
     
     /**
+     * 手机号
+     */
+    @Schema(description = "手机号", example = "13800138000")
+    private String phone;
+    
+    /**
      * 姓名
      */
     @Schema(description = "姓名", example = "张三")
@@ -124,6 +130,14 @@ public class UserInfoPO implements Serializable {
         this.email = email;
     }
     
+    public String getPhone() {
+        return phone;
+    }
+    
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+    
     public String getName() {
         return name;
     }
@@ -188,6 +202,7 @@ public class UserInfoPO implements Serializable {
                 ", username='" + username + '\'' +
                 ", password='" + password + '\'' +
                 ", email='" + email + '\'' +
+                ", phone='" + phone + '\'' +
                 ", name='" + name + '\'' +
                 ", idCard='" + idCard + '\'' +
                 ", status='" + status + '\'' +

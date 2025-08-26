@@ -2,6 +2,7 @@ package org.agent.aigccore.controller;
 
 import org.agent.aigccore.model.dto.ChangePasswordRequestDTO;
 import org.agent.aigccore.model.dto.LoginRequestDTO;
+import org.agent.aigccore.model.dto.UserSearchRequestDTO;
 import org.agent.aigccore.model.po.UserInfoPO;
 import org.agent.aigccore.model.vo.UserVO;
 import org.agent.aigccore.service.AuthService;
@@ -11,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import jakarta.annotation.Resource;
 
@@ -18,6 +20,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -119,5 +124,58 @@ public class AuthController {
         } else {
             return ResponseEntity.badRequest().body(null);
         }
+    }
+
+    /**
+     * 管理员分页搜索用户
+     */
+    @PostMapping("/admin/users/search")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "管理员搜索用户", description = "按用户名/手机号/邮箱关键字分页搜索用户，仅ADMIN可调用")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "查询成功",
+            content = @Content(array = @ArraySchema(schema = @Schema(implementation = UserVO.class))))
+    })
+    public ResponseEntity<java.util.Map<String, Object>> searchUsers(@RequestBody UserSearchRequestDTO request) {
+        int page = request.getPage() == null || request.getPage() < 1 ? 1 : request.getPage();
+        int size = request.getSize() == null || request.getSize() < 1 ? 10 : request.getSize();
+        java.util.List<UserInfoPO> list = userService.searchUsers(request.getKeyword(), request.getRole(), request.getStatus(), page, size);
+        long total = userService.countSearchUsers(request.getKeyword(), request.getRole(), request.getStatus());
+        java.util.List<UserVO> voList = new java.util.ArrayList<>();
+        for (UserInfoPO po : list) {
+            voList.add(UserConverter.convertToUserVO(po));
+        }
+        java.util.Map<String, Object> resp = new java.util.HashMap<>();
+        resp.put("page", page);
+        resp.put("size", size);
+        resp.put("total", total);
+        resp.put("records", voList);
+        return ResponseEntity.ok(resp);
+    }
+
+    /**
+     * 管理员分页查询用户
+     */
+    @GetMapping("/users")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "管理员查询用户列表", description = "按关键字(用户名/手机号/邮箱)分页查询用户")
+    public ResponseEntity<java.util.Map<String, Object>> listUsers(
+            @RequestParam(value = "keyword", required = false) String keyword,
+            @RequestParam(value = "role", required = false) String role,
+            @RequestParam(value = "status", required = false) String status,
+            @RequestParam(value = "page", defaultValue = "1") int page,
+            @RequestParam(value = "size", defaultValue = "10") int size) {
+        java.util.List<UserInfoPO> users = userService.searchUsers(keyword, role, status, page, size);
+        long total = userService.countSearchUsers(keyword, role, status);
+        java.util.Map<String, Object> resp = new java.util.HashMap<>();
+        java.util.List<UserVO> list = new java.util.ArrayList<>();
+        for (UserInfoPO po : users) {
+            list.add(UserConverter.convertToUserVO(po));
+        }
+        resp.put("total", total);
+        resp.put("page", page);
+        resp.put("size", size);
+        resp.put("list", list);
+        return ResponseEntity.ok(resp);
     }
 }

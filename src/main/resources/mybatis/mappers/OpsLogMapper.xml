@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.agent.aigccore.dao.mappers.OpsLogMapper">
+
+    <resultMap id="OpsLogMap" type="org.agent.aigccore.model.po.OpsLogPO">
+        <id     column="id"           property="id"/>
+        <result column="ts"           property="ts"/>
+        <result column="level"        property="level"/>
+        <result column="app"          property="app"/>
+        <result column="module"       property="module"/>
+        <result column="action"       property="action"/>
+        <result column="tenant_id"    property="tenantId"/>
+        <result column="user_id"      property="userId"/>
+        <result column="request_id"   property="requestId"/>
+        <result column="session_id"   property="sessionId"/>
+        <result column="ip"           property="ip"/>
+        <result column="method"       property="method"/>
+        <result column="path"         property="path"/>
+        <result column="status_code"  property="statusCode"/>
+        <result column="success"      property="success"/>
+        <result column="duration_ms"  property="durationMs"/>
+        <result column="error_code"   property="errorCode"/>
+        <result column="message"      property="message"/>
+        <result column="stack"        property="stack"/>
+        <result column="extra"        property="extra"/>
+    </resultMap>
+
+    <insert id="batchInsert">
+        insert into ops_log (
+            ts, level, app, module, action, tenant_id, user_id, request_id, session_id,
+            ip, method, path, status_code, success, duration_ms, error_code, message, stack, extra
+        ) values
+        <foreach collection="list" item="it" separator=",">
+            (
+                #{it.ts}, #{it.level}, #{it.app}, #{it.module}, #{it.action}, #{it.tenantId}, #{it.userId}, #{it.requestId}::uuid, #{it.sessionId},
+                #{it.ip}::inet, #{it.method}, #{it.path}, #{it.statusCode}, #{it.success}, #{it.durationMs}, #{it.errorCode}, #{it.message}, #{it.stack}, cast(#{it.extra} as jsonb)
+            )
+        </foreach>
+    </insert>
+
+</mapper>
+
+
