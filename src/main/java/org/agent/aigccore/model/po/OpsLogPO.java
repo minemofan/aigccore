@@ -12,7 +12,7 @@ public class OpsLogPO {
     private String action;
     private String tenantId;
     private Long userId;
-    private java.util.UUID requestId;
+    private String requestId;
     private String sessionId;
     private String ip; // store as string text of INET
     private String method;

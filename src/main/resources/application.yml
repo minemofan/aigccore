@@ -25,3 +25,19 @@ springdoc:
     enabled: true
   packages-to-scan: org.agent.aigccore.controller
   paths-to-match: /api/**
+
+---
+spring:
+  config:
+    activate:
+      on-profile: postgres
+  datasource:
+    url: jdbc:postgresql://localhost:5432/aigccore
+    username: postgres
+    password: 
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 1
+      connection-timeout: 30000
+      initialization-fail-timeout: 0

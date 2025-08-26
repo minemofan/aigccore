@@ -11,7 +11,7 @@
 	<groupId>org.agent</groupId>
 	<artifactId>aigccore</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<packaging>war</packaging>
+	<packaging>jar</packaging>
 	<name>aigccore</name>
 	<description>aigccore</description>
 	<url/>
@@ -118,11 +118,7 @@
 			<artifactId>guava</artifactId>
 			<version>33.3.1-jre</version>
 		</dependency>
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-tomcat</artifactId>
-			<scope>provided</scope>
-		</dependency>
+		<!-- 使用可执行 JAR，使用 web starter 默认的嵌入式 Tomcat，无需 provided -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-test</artifactId>

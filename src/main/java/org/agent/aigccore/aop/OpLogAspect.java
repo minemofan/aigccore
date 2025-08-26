@@ -1,7 +1,7 @@
 package org.agent.aigccore.aop;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.annotation.Resource;
 import org.agent.aigccore.model.po.OpsLogPO;
 import org.agent.aigccore.service.LogService;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -13,7 +13,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
-import jakarta.annotation.Resource;
 import java.lang.reflect.Method;
 import java.time.OffsetDateTime;
 import java.util.HashMap;
@@ -92,7 +91,7 @@ public class OpLogAspect {
         log.setModule(module);
         log.setAction(action);
         log.setUserId(userId);
-        log.setRequestId(UUID.randomUUID());
+        log.setRequestId(UUID.randomUUID().toString());
         log.setDurationMs((int) duration);
         log.setSuccess(thrown == null);
         log.setStatusCode(thrown == null ? 200 : 500);

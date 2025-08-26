@@ -127,6 +127,25 @@ public class AuthController {
     }
 
     /**
+     * 管理员删除用户
+     */
+    @DeleteMapping("/admin/users/{userId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "管理员删除用户", description = "根据 userId 删除用户，仅ADMIN可调用")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "删除成功"),
+        @ApiResponse(responseCode = "400", description = "删除失败")
+    })
+    public ResponseEntity<Boolean> deleteUser(@PathVariable("userId") String userId) {
+        try {
+            int affected = userService.delete(userId);
+            return ResponseEntity.ok(affected > 0);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(false);
+        }
+    }
+
+    /**
      * 管理员分页搜索用户
      */
     @PostMapping("/admin/users/search")
