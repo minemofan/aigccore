@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>认证功能测试</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; padding: 24px; }
+    h2 { margin-top: 24px; }
+    form, .card { border: 1px solid #ddd; padding: 16px; border-radius: 8px; margin-bottom: 16px; }
+    label { display: block; margin: 8px 0 4px; }
+    input { width: 100%; padding: 8px; box-sizing: border-box; }
+    button { margin-top: 8px; padding: 8px 12px; }
+    pre { white-space: pre-wrap; background: #fafafa; padding: 12px; border-radius: 6px; border: 1px solid #eee; }
+  </style>
+  <script>
+    const api = {
+      login: '/api/auth/login',
+      register: '/api/auth/register',
+      me: '/api/auth/me',
+      deleteUser: (userId) => `/api/auth/admin/users/${encodeURIComponent(userId)}`,
+    };
+
+    let token = '';
+
+    async function request(url, options = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+      const res = await fetch(url, { ...options, headers });
+      const text = await res.text();
+      let data;
+      try { data = JSON.parse(text); } catch { data = text; }
+      return { ok: res.ok, status: res.status, data };
+    }
+
+    async function onLogin(e) {
+      e.preventDefault();
+      const username = e.target.username.value.trim();
+      const password = e.target.password.value;
+      const resp = await request(api.login, { method: 'POST', body: JSON.stringify({ username, password }) });
+      if (resp.ok && typeof resp.data === 'string') {
+        token = resp.data;
+      }
+      document.getElementById('loginResult').textContent = JSON.stringify(resp, null, 2);
+      document.getElementById('jwt').textContent = token ? token : '(未登录)';
+    }
+
+    async function onRegister(e) {
+      e.preventDefault();
+      const username = e.target.username.value.trim();
+      const password = e.target.password.value;
+      const email = e.target.email.value.trim();
+      const phone = e.target.phone.value.trim();
+      const name = e.target.name.value.trim();
+      const body = { username, password, email, phone, name };
+      const resp = await request(api.register, { method: 'POST', body: JSON.stringify(body) });
+      document.getElementById('registerResult').textContent = JSON.stringify(resp, null, 2);
+    }
+
+    async function onMe() {
+      const resp = await request(api.me);
+      document.getElementById('meResult').textContent = JSON.stringify(resp, null, 2);
+    }
+
+    async function onDelete(e) {
+      e.preventDefault();
+      const userId = e.target.userId.value.trim();
+      const resp = await request(api.deleteUser(userId), { method: 'DELETE' });
+      document.getElementById('deleteResult').textContent = JSON.stringify(resp, null, 2);
+    }
+  </script>
+</head>
+<body>
+  <h1>认证功能测试页</h1>
+  <div class="card">
+    <div><strong>当前JWT</strong></div>
+    <pre id="jwt">(未登录)</pre>
+  </div>
+
+  <h2>登录</h2>
+  <form onsubmit="onLogin(event)">
+    <label>用户名</label>
+    <input name="username" required />
+    <label>密码</label>
+    <input name="password" type="password" required />
+    <button type="submit">登录</button>
+  </form>
+  <pre id="loginResult"></pre>
+
+  <h2>注册</h2>
+  <form onsubmit="onRegister(event)">
+    <label>用户名</label>
+    <input name="username" required />
+    <label>密码</label>
+    <input name="password" type="password" required />
+    <label>邮箱</label>
+    <input name="email" />
+    <label>手机号</label>
+    <input name="phone" />
+    <label>姓名</label>
+    <input name="name" />
+    <button type="submit">注册</button>
+  </form>
+  <pre id="registerResult"></pre>
+
+  <h2>获取当前用户信息</h2>
+  <button onclick="onMe()">获取 /api/auth/me</button>
+  <pre id="meResult"></pre>
+
+  <h2>删除用户（需要ADMIN权限）</h2>
+  <form onsubmit="onDelete(event)">
+    <label>用户ID userId</label>
+    <input name="userId" placeholder="例如: user123" required />
+    <button type="submit">删除用户</button>
+  </form>
+  <pre id="deleteResult"></pre>
+
+  <p>提示：登录成功后会自动把 token 加到请求头 Authorization: Bearer ...</p>
+</body>
+</html>
+
+

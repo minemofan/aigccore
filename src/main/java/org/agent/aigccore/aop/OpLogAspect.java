@@ -29,7 +29,7 @@ public class OpLogAspect {
     @Resource
     private ObjectMapper objectMapper;
 
-    @Around("@within(org.springframework.web.bind.annotation.RestController) || @within(org.springframework.stereotype.Service) || @annotation(org.agent.aigccore.aop.OpLog)")
+    @Around("@annotation(org.agent.aigccore.aop.OpLog)")
     public Object around(ProceedingJoinPoint pjp) throws Throwable {
         long start = System.currentTimeMillis();
         Throwable thrown = null;

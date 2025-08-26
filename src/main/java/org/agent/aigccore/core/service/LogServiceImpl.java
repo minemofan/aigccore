@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.agent.aigccore.dao.mappers.OpsLogMapper;
 import org.agent.aigccore.model.po.OpsLogPO;
 import org.agent.aigccore.service.LogService;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -15,6 +16,7 @@ import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 
 @Service
+@ConditionalOnProperty(value = "app.logging.batch.enabled", havingValue = "true", matchIfMissing = true)
 public class LogServiceImpl implements LogService {
 
     private final BlockingQueue<OpsLogPO> queue = new ArrayBlockingQueue<>(10000);
@@ -36,12 +38,19 @@ public class LogServiceImpl implements LogService {
     // 每500ms批量落库，避免频繁写入
     @Scheduled(fixedDelay = 500)
     public void flushBatch() {
-        List<OpsLogPO> batch = new ArrayList<>(512);
-        queue.drainTo(batch, 512);
+        final int maxBatchSize = 128;
+        List<OpsLogPO> batch = new ArrayList<>(maxBatchSize);
+        queue.drainTo(batch, maxBatchSize);
         if (batch.isEmpty()) {
             return;
         }
-        opsLogMapper.batchInsert(batch);
+        try {
+            opsLogMapper.batchInsert(batch);
+        } catch (Exception ex) {
+            // 失败丢弃以防止队列无限积压造成内存压力
+        } finally {
+            batch.clear();
+        }
     }
 }
 

@@ -26,6 +26,11 @@ springdoc:
   packages-to-scan: org.agent.aigccore.controller
   paths-to-match: /api/**
 
+app:
+  logging:
+    batch:
+      enabled: true
+
 ---
 spring:
   config:
