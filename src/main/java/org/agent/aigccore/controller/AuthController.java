@@ -53,7 +53,7 @@ public class AuthController {
         try {
             String token = authService.login(loginRequest.getUsername(), loginRequest.getPassword());
             return ResponseEntity.ok(token);
-        } catch (Exception e) {
+        } catch (Throwable e) {
             log.error("登录失败, username={}: {}", loginRequest.getUsername(), e.getMessage(), e);
             return ResponseEntity.badRequest().body(e.getMessage());
         }
@@ -75,7 +75,7 @@ public class AuthController {
         try {
             boolean result = authService.register(userInfoPO);
             return ResponseEntity.ok(result);
-        } catch (Exception e) {
+        } catch (Throwable e) {
             log.error("注册失败, username={}, email={}: {}", userInfoPO.getUsername(), userInfoPO.getEmail(), e.getMessage(), e);
             return ResponseEntity.badRequest().body(false);
         }
@@ -101,7 +101,7 @@ public class AuthController {
                 changePasswordRequest.getNewPassword()
             );
             return ResponseEntity.ok(result);
-        } catch (Exception e) {
+        } catch (Throwable e) {
             log.error("修改密码失败, username={}: {}", changePasswordRequest.getUsername(), e.getMessage(), e);
             return ResponseEntity.badRequest().body(false);
         }
@@ -145,7 +145,7 @@ public class AuthController {
         try {
             int affected = userService.delete(userId);
             return ResponseEntity.ok(affected > 0);
-        } catch (Exception e) {
+        } catch (Throwable e) {
             log.error("删除用户失败, userId={}: {}", userId, e.getMessage(), e);
             return ResponseEntity.badRequest().body(false);
         }
