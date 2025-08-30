@@ -6,7 +6,10 @@ import org.agent.aigccore.model.dto.ChangePasswordRequestDTO;
 import org.agent.aigccore.model.dto.LoginRequestDTO;
 import org.agent.aigccore.model.dto.UserSearchRequestDTO;
 import org.agent.aigccore.model.po.UserInfoPO;
+import org.agent.aigccore.model.vo.Response;
+import org.agent.aigccore.model.vo.PageResponse;
 import org.agent.aigccore.model.vo.UserVO;
+import org.agent.aigccore.model.vo.TokenVO;
 import org.agent.aigccore.service.AuthService;
 import org.agent.aigccore.service.UserService;
 import org.agent.aigccore.utils.UserConverter;
@@ -23,12 +26,11 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -51,17 +53,15 @@ public class AuthController {
     @PostMapping("/login")
     @Operation(summary = "用户登录", description = "用户登录接口，成功返回JWT令牌")
     @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", description = "登录成功"),
+        @ApiResponse(responseCode = "200", description = "登录成功", content = @Content(schema = @Schema(implementation = Response.class))),
         @ApiResponse(responseCode = "400", description = "登录失败")
     })
-    public ResponseEntity<Map<String, Object>> login(@RequestBody LoginRequestDTO loginRequest) {
+    public ResponseEntity<Response<TokenVO>> login(@RequestBody LoginRequestDTO loginRequest) {
         try {
             String token = authService.login(loginRequest.getUsername(), loginRequest.getPassword());
             
-            Map<String, Object> response = new HashMap<>();
-            response.put("success", true);
-            response.put("message", "登录成功");
-            response.put("token", token);
+            TokenVO tokenVO = new TokenVO(token);
+            Response<TokenVO> response = Response.success(tokenVO, "登录成功");
             
             return ResponseEntity.ok(response);
         } catch (AuthException e) {
@@ -79,16 +79,17 @@ public class AuthController {
     @PostMapping("/register")
     @Operation(summary = "用户注册", description = "用户注册接口")
     @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", description = "注册成功"),
+        @ApiResponse(responseCode = "200", description = "注册成功", content = @Content(schema = @Schema(implementation = Response.class))),
         @ApiResponse(responseCode = "400", description = "注册失败")
     })
-    public ResponseEntity<Map<String, Object>> register(@RequestBody UserInfoPO userInfoPO) {
+    public ResponseEntity<Response<Boolean>> register(@RequestBody UserInfoPO userInfoPO) {
         try {
             boolean result = authService.register(userInfoPO);
             
-            Map<String, Object> response = new HashMap<>();
-            response.put("success", result);
-            response.put("message", result ? "注册成功" : "注册失败");
+            Response<Boolean> response = Response.success(
+                result,
+                result ? "注册成功" : "注册失败"
+            );
             
             return ResponseEntity.ok(response);
         } catch (UserException e) {
@@ -106,10 +107,10 @@ public class AuthController {
     @PostMapping("/change-password")
     @Operation(summary = "修改密码", description = "修改用户密码接口")
     @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", description = "密码修改成功"),
+        @ApiResponse(responseCode = "200", description = "密码修改成功", content = @Content(schema = @Schema(implementation = Response.class))),
         @ApiResponse(responseCode = "400", description = "密码修改失败")
     })
-    public ResponseEntity<Map<String, Object>> changePassword(@RequestBody ChangePasswordRequestDTO changePasswordRequest) {
+    public ResponseEntity<Response<Boolean>> changePassword(@RequestBody ChangePasswordRequestDTO changePasswordRequest) {
         try {
             boolean result = authService.changePassword(
                 changePasswordRequest.getUsername(),
@@ -117,9 +118,10 @@ public class AuthController {
                 changePasswordRequest.getNewPassword()
             );
             
-            Map<String, Object> response = new HashMap<>();
-            response.put("success", result);
-            response.put("message", result ? "密码修改成功" : "密码修改失败");
+            Response<Boolean> response = Response.success(
+                result,
+                result ? "密码修改成功" : "密码修改失败"
+            );
             
             return ResponseEntity.ok(response);
         } catch (AuthException e) {
@@ -136,10 +138,10 @@ public class AuthController {
     @GetMapping("/me")
     @Operation(summary = "获取当前用户信息", description = "获取当前认证用户的信息")
     @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", description = "获取用户信息成功"),
+        @ApiResponse(responseCode = "200", description = "获取用户信息成功", content = @Content(schema = @Schema(implementation = Response.class))),
         @ApiResponse(responseCode = "400", description = "获取用户信息失败")
     })
-    public ResponseEntity<Map<String, Object>> getCurrentUser() {
+    public ResponseEntity<Response<UserVO>> getCurrentUser() {
         try {
             // 获取当前认证用户
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -149,10 +151,7 @@ public class AuthController {
                 if (userInfoPO != null) {
                     UserVO userVO = UserConverter.convertToUserVO(userInfoPO);
                     
-                    Map<String, Object> response = new HashMap<>();
-                    response.put("success", true);
-                    response.put("message", "获取用户信息成功");
-                    response.put("data", userVO);
+                    Response<UserVO> response = Response.success(userVO, "获取用户信息成功");
                     
                     return ResponseEntity.ok(response);
                 } else {
@@ -174,17 +173,18 @@ public class AuthController {
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "管理员删除用户", description = "根据 userId 删除用户，仅ADMIN可调用")
     @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", description = "删除成功"),
+        @ApiResponse(responseCode = "200", description = "删除成功", content = @Content(schema = @Schema(implementation = Response.class))),
         @ApiResponse(responseCode = "400", description = "删除失败")
     })
-    public ResponseEntity<Map<String, Object>> deleteUser(@PathVariable("userId") String userId) {
+    public ResponseEntity<Response<Boolean>> deleteUser(@PathVariable("userId") String userId) {
         try {
             int affected = userService.delete(userId);
+            boolean result = affected > 0;
             
-            Map<String, Object> response = new HashMap<>();
-            response.put("success", affected > 0);
-            response.put("message", affected > 0 ? "删除成功" : "删除失败");
-            response.put("affected", affected);
+            Response<Boolean> response = Response.success(
+                result,
+                result ? "删除成功" : "删除失败"
+            );
             
             return ResponseEntity.ok(response);
         } catch (Exception e) {
@@ -201,26 +201,27 @@ public class AuthController {
     @Operation(summary = "管理员搜索用户", description = "按用户名/手机号/邮箱关键字分页搜索用户，仅ADMIN可调用")
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "查询成功",
-            content = @Content(array = @ArraySchema(schema = @Schema(implementation = UserVO.class))))
+            content = @Content(schema = @Schema(implementation = PageResponse.class)))
     })
-    public ResponseEntity<Map<String, Object>> searchUsers(@RequestBody UserSearchRequestDTO request) {
+    public ResponseEntity<PageResponse<UserVO>> searchUsers(@RequestBody UserSearchRequestDTO request) {
         try {
             int page = request.getPage() == null || request.getPage() < 1 ? 1 : request.getPage();
             int size = request.getSize() == null || request.getSize() < 1 ? 10 : request.getSize();
-            java.util.List<UserInfoPO> list = userService.searchUsers(request.getKeyword(), request.getRole(), request.getStatus(), page, size);
+            List<UserInfoPO> list = userService.searchUsers(request.getKeyword(), request.getRole(), request.getStatus(), page, size);
             long total = userService.countSearchUsers(request.getKeyword(), request.getRole(), request.getStatus());
-            java.util.List<UserVO> voList = new java.util.ArrayList<>();
+            List<UserVO> voList = new ArrayList<>();
             for (UserInfoPO po : list) {
                 voList.add(UserConverter.convertToUserVO(po));
             }
             
-            Map<String, Object> response = new HashMap<>();
-            response.put("success", true);
-            response.put("message", "查询成功");
-            response.put("page", page);
-            response.put("size", size);
-            response.put("total", total);
-            response.put("records", voList);
+            PageResponse<UserVO> response = PageResponse.success(
+                voList,
+                "查询成功",
+                page,
+                size,
+                total,
+                (int) Math.ceil((double) total / size)
+            );
             
             return ResponseEntity.ok(response);
         } catch (Exception e) {
@@ -235,27 +236,31 @@ public class AuthController {
     @GetMapping("/users")
     @PreAuthorize("hasRole('ADMIN')")
     @Operation(summary = "管理员查询用户列表", description = "按关键字(用户名/手机号/邮箱)分页查询用户")
-    public ResponseEntity<Map<String, Object>> listUsers(
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "查询成功", content = @Content(schema = @Schema(implementation = PageResponse.class)))
+    })
+    public ResponseEntity<PageResponse<UserVO>> listUsers(
             @RequestParam(value = "keyword", required = false) String keyword,
             @RequestParam(value = "role", required = false) String role,
             @RequestParam(value = "status", required = false) String status,
             @RequestParam(value = "page", defaultValue = "1") int page,
             @RequestParam(value = "size", defaultValue = "10") int size) {
         try {
-            java.util.List<UserInfoPO> users = userService.searchUsers(keyword, role, status, page, size);
+            List<UserInfoPO> users = userService.searchUsers(keyword, role, status, page, size);
             long total = userService.countSearchUsers(keyword, role, status);
-            java.util.List<UserVO> list = new java.util.ArrayList<>();
+            List<UserVO> list = new ArrayList<>();
             for (UserInfoPO po : users) {
                 list.add(UserConverter.convertToUserVO(po));
             }
             
-            Map<String, Object> response = new HashMap<>();
-            response.put("success", true);
-            response.put("message", "查询成功");
-            response.put("total", total);
-            response.put("page", page);
-            response.put("size", size);
-            response.put("list", list);
+            PageResponse<UserVO> response = PageResponse.success(
+                list,
+                "查询成功",
+                page,
+                size,
+                total,
+                (int) Math.ceil((double) total / size)
+            );
             
             return ResponseEntity.ok(response);
         } catch (Exception e) {
