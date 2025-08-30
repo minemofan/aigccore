@@ -21,14 +21,17 @@
     .info { color: #17a2b8; }
   </style>
   <script>
+    // API基础URL，确保与后端服务端口一致
+    const API_BASE_URL = 'http://localhost:8080/api';
+    
     const api = {
-      login: '/api/auth/login',
-      register: '/api/auth/register',
-      me: '/api/auth/me',
-      changePassword: '/api/auth/change-password',
-      deleteUser: (userId) => `/api/auth/admin/users/${encodeURIComponent(userId)}`,
-      searchUsers: '/api/auth/admin/users/search',
-      listUsers: '/api/auth/users',
+      login: `${API_BASE_URL}/auth/login`,
+      register: `${API_BASE_URL}/auth/register`,
+      me: `${API_BASE_URL}/auth/me`,
+      changePassword: `${API_BASE_URL}/auth/change-password`,
+      deleteUser: (userId) => `${API_BASE_URL}/auth/admin/users/${encodeURIComponent(userId)}`,
+      searchUsers: `${API_BASE_URL}/auth/admin/users/search`,
+      listUsers: `${API_BASE_URL}/auth/users`,
     };
 
     let token = '';
@@ -78,8 +81,9 @@
         body: JSON.stringify({ username, password }) 
       });
       
-      if (resp.ok && resp.data && resp.data.success && resp.data.token) {
-        token = resp.data.token;
+      // 处理后端返回的嵌套数据结构
+      if (resp.ok && resp.data && resp.data.success && resp.data.data && resp.data.data.token) {
+        token = resp.data.data.token;
         showResult('loginResult', resp.data, true);
         document.getElementById('jwt').textContent = token;
       } else {

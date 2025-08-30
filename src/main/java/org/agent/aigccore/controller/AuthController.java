@@ -62,7 +62,6 @@ public class AuthController {
             
             TokenVO tokenVO = new TokenVO(token);
             Response<TokenVO> response = Response.success(tokenVO, "登录成功");
-            
             return ResponseEntity.ok(response);
         } catch (AuthException e) {
             log.error("登录失败, username={}: {}", loginRequest.getUsername(), e.getMessage(), e);
@@ -146,16 +145,29 @@ public class AuthController {
             // 获取当前认证用户
             Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
             
-            if (authentication != null && authentication.isAuthenticated()) {
-                UserInfoPO userInfoPO = userService.loadByUsername(authentication.getName());
-                if (userInfoPO != null) {
+            if (authentication != null && authentication.isAuthenticated() && !(authentication.getPrincipal() instanceof String)) {
+                // 检查Principal是否为UserInfoPO类型
+                if (authentication.getPrincipal() instanceof UserInfoPO) {
+                    // 直接从Principal中获取用户信息
+                    UserInfoPO userInfoPO = (UserInfoPO) authentication.getPrincipal();
                     UserVO userVO = UserConverter.convertToUserVO(userInfoPO);
                     
                     Response<UserVO> response = Response.success(userVO, "获取用户信息成功");
                     
                     return ResponseEntity.ok(response);
                 } else {
-                    throw new AuthException("USER_NOT_FOUND", "用户信息不存在");
+                    // 如果不是UserInfoPO类型，则尝试通过用户名查询
+                    String username = authentication.getName();
+                    UserInfoPO userInfoPO = userService.loadByUsername(username);
+                    if (userInfoPO != null) {
+                        UserVO userVO = UserConverter.convertToUserVO(userInfoPO);
+                        
+                        Response<UserVO> response = Response.success(userVO, "获取用户信息成功");
+                        
+                        return ResponseEntity.ok(response);
+                    } else {
+                        throw new AuthException("USER_NOT_FOUND", "用户信息不存在");
+                    }
                 }
             } else {
                 throw new AuthException("NOT_AUTHENTICATED", "用户未认证");
