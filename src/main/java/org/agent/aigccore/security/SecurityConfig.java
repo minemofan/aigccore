@@ -42,9 +42,21 @@ public class SecurityConfig {
         http.csrf(AbstractHttpConfigurer::disable)
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/auth/login", "/api/auth/register", "/api/auth/change-password", "/api/auth/me").permitAll()
-                    .requestMatchers("/", "/index.html", "/auth-test.html", "/**/*.html", "/**/*.css", "/**/*.js").permitAll()
-                    .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**").permitAll()
+                // 公开访问的认证接口
+                .requestMatchers("/api/auth/login").permitAll()
+                .requestMatchers("/api/auth/register").permitAll()
+                // 静态资源
+                .requestMatchers("/").permitAll()
+                .requestMatchers("/auth-test.html").permitAll()
+                .requestMatchers("/*.html").permitAll()
+                .requestMatchers("/*.css").permitAll()
+                .requestMatchers("/*.js").permitAll()
+                // Swagger文档
+                .requestMatchers("/swagger-ui.html").permitAll()
+                .requestMatchers("/swagger-ui/**").permitAll()
+                .requestMatchers("/v3/api-docs").permitAll()
+                .requestMatchers("/v3/api-docs/**").permitAll()
+                // 其他所有请求需要认证
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
