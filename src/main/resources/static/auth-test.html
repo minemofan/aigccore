@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>认证功能测试</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; padding: 24px; }
+    h2 { margin-top: 24px; }
+    form, .card { border: 1px solid #ddd; padding: 16px; border-radius: 8px; margin-bottom: 16px; }
+    label { display: block; margin: 8px 0 4px; }
+    input, select { width: 100%; padding: 8px; box-sizing: border-box; }
+    button { margin-top: 8px; padding: 8px 12px; }
+    pre { white-space: pre-wrap; background: #fafafa; padding: 12px; border-radius: 6px; border: 1px solid #eee; }
+    .form-row { display: flex; gap: 12px; }
+    .form-row > div { flex: 1; }
+    .user-list { max-height: 400px; overflow-y: auto; }
+    .user-item { border: 1px solid #eee; padding: 8px; margin: 4px 0; border-radius: 4px; background: #f9f9f9; }
+    .success { color: #28a745; }
+    .error { color: #dc3545; }
+    .info { color: #17a2b8; }
+  </style>
+  <script>
+    // API基础URL，确保与后端服务端口一致
+    const API_BASE_URL = 'http://localhost:8080/api';
+    
+    const api = {
+      login: `${API_BASE_URL}/auth/login`,
+      register: `${API_BASE_URL}/auth/register`,
+      me: `${API_BASE_URL}/auth/me`,
+      changePassword: `${API_BASE_URL}/auth/change-password`,
+      deleteUser: (userId) => `${API_BASE_URL}/auth/admin/users/${encodeURIComponent(userId)}`,
+      searchUsers: `${API_BASE_URL}/auth/admin/users/search`,
+      listUsers: `${API_BASE_URL}/auth/users`,
+    };
+
+    let token = '';
+
+    async function request(url, options = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+      
+      try {
+      const res = await fetch(url, { ...options, headers });
+      const text = await res.text();
+      let data;
+        try { 
+          data = JSON.parse(text); 
+        } catch { 
+          data = text; 
+        }
+      return { ok: res.ok, status: res.status, data };
+      } catch (error) {
+        return { ok: false, status: 0, data: { success: false, message: '网络请求失败: ' + error.message } };
+      }
+    }
+
+    function showResult(elementId, response, isSuccess = false) {
+      const element = document.getElementById(elementId);
+      if (response && typeof response === 'object') {
+        element.textContent = JSON.stringify(response, null, 2);
+        element.className = isSuccess ? 'success' : 'error';
+      } else {
+        element.textContent = response;
+        element.className = isSuccess ? 'success' : 'error';
+      }
+    }
+
+    async function onLogin(e) {
+      e.preventDefault();
+      const username = e.target.username.value.trim();
+      const password = e.target.password.value;
+      
+      if (!username || !password) {
+        showResult('loginResult', { success: false, message: '用户名和密码不能为空' });
+        return;
+      }
+      
+      const resp = await request(api.login, { 
+        method: 'POST', 
+        body: JSON.stringify({ username, password }) 
+      });
+      
+      // 处理后端返回的嵌套数据结构
+      if (resp.ok && resp.data && resp.data.success && resp.data.data && resp.data.data.token) {
+        token = resp.data.data.token;
+        showResult('loginResult', resp.data, true);
+        document.getElementById('jwt').textContent = token;
+      } else {
+        showResult('loginResult', resp.data || { success: false, message: '登录失败' });
+      }
+    }
+
+    async function onRegister(e) {
+      e.preventDefault();
+      const username = e.target.username.value.trim();
+      const password = e.target.password.value;
+      const email = e.target.email.value.trim();
+      const phone = e.target.phone.value.trim();
+      const name = e.target.name.value.trim();
+      
+      if (!username || !password) {
+        showResult('registerResult', { success: false, message: '用户名和密码不能为空' });
+        return;
+      }
+      
+      const body = { username, password, email, phone, name };
+      const resp = await request(api.register, { 
+        method: 'POST', 
+        body: JSON.stringify(body) 
+      });
+      
+      if (resp.ok && resp.data && resp.data.success) {
+        showResult('registerResult', resp.data, true);
+        // 清空表单
+        e.target.reset();
+      } else {
+        showResult('registerResult', resp.data || { success: false, message: '注册失败' });
+      }
+    }
+
+    async function onMe() {
+      if (!token) {
+        showResult('meResult', { success: false, message: '请先登录' });
+        return;
+      }
+      
+      const resp = await request(api.me);
+      
+      if (resp.ok && resp.data && resp.data.success) {
+        showResult('meResult', resp.data, true);
+      } else {
+        showResult('meResult', resp.data || { success: false, message: '获取用户信息失败' });
+        if (resp.status === 401) {
+          token = '';
+          document.getElementById('jwt').textContent = '(未登录)';
+        }
+      }
+    }
+
+    async function onChangePassword(e) {
+      e.preventDefault();
+      const username = e.target.username.value.trim();
+      const oldPassword = e.target.oldPassword.value;
+      const newPassword = e.target.newPassword.value;
+      
+      if (!username || !oldPassword || !newPassword) {
+        showResult('changePasswordResult', { success: false, message: '所有字段都不能为空' });
+        return;
+      }
+      
+      const body = { username, oldPassword, newPassword };
+      const resp = await request(api.changePassword, { 
+        method: 'POST', 
+        body: JSON.stringify(body) 
+      });
+      
+      if (resp.ok && resp.data && resp.data.success) {
+        showResult('changePasswordResult', resp.data, true);
+        e.target.reset();
+      } else {
+        showResult('changePasswordResult', resp.data || { success: false, message: '修改密码失败' });
+      }
+    }
+
+    async function onDelete(e) {
+      e.preventDefault();
+      const userId = e.target.userId.value.trim();
+      
+      if (!userId) {
+        showResult('deleteResult', { success: false, message: '用户ID不能为空' });
+        return;
+      }
+      
+      const resp = await request(api.deleteUser(userId), { method: 'DELETE' });
+      
+      if (resp.ok && resp.data && resp.data.success) {
+        showResult('deleteResult', resp.data, true);
+        e.target.reset();
+      } else {
+        showResult('deleteResult', resp.data || { success: false, message: '删除用户失败' });
+      }
+    }
+
+    async function onSearchUsers(e) {
+      e.preventDefault();
+      const keyword = e.target.keyword.value.trim();
+      const role = e.target.role.value.trim();
+      const status = e.target.status.value.trim();
+      const page = parseInt(e.target.page.value) || 1;
+      const size = parseInt(e.target.size.value) || 10;
+      
+      const body = { keyword, role, status, page, size };
+      const resp = await request(api.searchUsers, { 
+        method: 'POST', 
+        body: JSON.stringify(body) 
+      });
+      
+      if (resp.ok && resp.data && resp.data.success) {
+        showResult('searchUsersResult', resp.data, true);
+        if (resp.data.records) {
+          displayUserList(resp.data.records, 'searchUsersList');
+        }
+      } else {
+        showResult('searchUsersResult', resp.data || { success: false, message: '搜索用户失败' });
+      }
+    }
+
+    async function onListUsers(e) {
+      e.preventDefault();
+      const keyword = e.target.keyword.value.trim();
+      const role = e.target.role.value.trim();
+      const status = e.target.status.value.trim();
+      const page = parseInt(e.target.page.value) || 1;
+      const size = parseInt(e.target.size.value) || 10;
+      
+      const params = new URLSearchParams();
+      if (keyword) params.append('keyword', keyword);
+      if (role) params.append('role', role);
+      if (status) params.append('status', status);
+      params.append('page', page);
+      params.append('size', size);
+      
+      const resp = await request(`${api.listUsers}?${params.toString()}`);
+      
+      if (resp.ok && resp.data && resp.data.success) {
+        showResult('listUsersResult', resp.data, true);
+        if (resp.data.list) {
+          displayUserList(resp.data.list, 'listUsersList');
+        }
+      } else {
+        showResult('listUsersResult', resp.data || { success: false, message: '查询用户列表失败' });
+      }
+    }
+
+    function displayUserList(users, containerId) {
+      const container = document.getElementById(containerId);
+      if (!users || users.length === 0) {
+        container.innerHTML = '<p class="info">暂无用户数据</p>';
+        return;
+      }
+      
+      const html = users.map(user => `
+        <div class="user-item">
+          <strong>ID:</strong> ${user.id || 'N/A'} | 
+          <strong>用户名:</strong> ${user.username || 'N/A'} | 
+          <strong>姓名:</strong> ${user.name || 'N/A'} | 
+          <strong>邮箱:</strong> ${user.email || 'N/A'} | 
+          <strong>手机:</strong> ${user.phone || 'N/A'} | 
+          <strong>角色:</strong> ${user.role || 'N/A'} | 
+          <strong>状态:</strong> ${user.status || 'N/A'}
+        </div>
+      `).join('');
+      
+      container.innerHTML = html;
+    }
+
+    // 页面加载时检查是否有保存的token
+    window.addEventListener('load', function() {
+      const savedToken = localStorage.getItem('auth_token');
+      if (savedToken) {
+        token = savedToken;
+        document.getElementById('jwt').textContent = token;
+      }
+    });
+
+    // 保存token到localStorage
+    function saveToken() {
+      if (token) {
+        localStorage.setItem('auth_token', token);
+      }
+    }
+
+    // 清除token
+    function clearToken() {
+      token = '';
+      localStorage.removeItem('auth_token');
+      document.getElementById('jwt').textContent = '(未登录)';
+    }
+  </script>
+</head>
+<body>
+  <h1>认证功能测试页</h1>
+  <div class="card">
+    <div><strong>当前JWT</strong></div>
+    <pre id="jwt">(未登录)</pre>
+    <button onclick="saveToken()">保存Token</button>
+    <button onclick="clearToken()">清除Token</button>
+  </div>
+
+  <h2>登录</h2>
+  <form onsubmit="onLogin(event)">
+    <label>用户名</label>
+    <input name="username" required />
+    <label>密码</label>
+    <input name="password" type="password" required />
+    <button type="submit">登录</button>
+  </form>
+  <pre id="loginResult"></pre>
+
+  <h2>注册</h2>
+  <form onsubmit="onRegister(event)">
+    <label>用户名</label>
+    <input name="username" required />
+    <label>密码</label>
+    <input name="password" type="password" required />
+    <label>邮箱</label>
+    <input name="email" type="email" />
+    <label>手机号</label>
+    <input name="phone" />
+    <label>姓名</label>
+    <input name="name" />
+    <button type="submit">注册</button>
+  </form>
+  <pre id="registerResult"></pre>
+
+  <h2>获取当前用户信息</h2>
+  <button onclick="onMe()">获取 /api/auth/me</button>
+  <pre id="meResult"></pre>
+
+  <h2>修改密码</h2>
+  <form onsubmit="onChangePassword(event)">
+    <label>用户名</label>
+    <input name="username" required />
+    <label>旧密码</label>
+    <input name="oldPassword" type="password" required />
+    <label>新密码</label>
+    <input name="newPassword" type="password" required />
+    <button type="submit">修改密码</button>
+  </form>
+  <pre id="changePasswordResult"></pre>
+
+  <h2>删除用户（需要ADMIN权限）</h2>
+  <form onsubmit="onDelete(event)">
+    <label>用户ID userId</label>
+    <input name="userId" placeholder="例如: user123" required />
+    <button type="submit">删除用户</button>
+  </form>
+  <pre id="deleteResult"></pre>
+
+  <h2>管理员搜索用户（需要ADMIN权限）</h2>
+  <form onsubmit="onSearchUsers(event)">
+    <div class="form-row">
+      <div>
+        <label>关键词(用户名/手机号/邮箱)</label>
+        <input name="keyword" placeholder="搜索关键词" />
+      </div>
+      <div>
+        <label>角色过滤</label>
+        <select name="role">
+          <option value="">全部角色</option>
+          <option value="ADMIN">ADMIN</option>
+          <option value="USER">USER</option>
+        </select>
+      </div>
+      <div>
+        <label>状态过滤</label>
+        <select name="status">
+          <option value="">全部状态</option>
+          <option value="NORMAL">NORMAL</option>
+          <option value="DISABLED">DISABLED</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label>页码</label>
+        <input name="page" type="number" value="1" min="1" />
+      </div>
+      <div>
+        <label>每页条数</label>
+        <input name="size" type="number" value="10" min="1" max="100" />
+      </div>
+    </div>
+    <button type="submit">搜索用户</button>
+  </form>
+  <pre id="searchUsersResult"></pre>
+  <div class="user-list" id="searchUsersList"></div>
+
+  <h2>管理员查询用户列表（需要ADMIN权限）</h2>
+  <form onsubmit="onListUsers(event)">
+    <div class="form-row">
+      <div>
+        <label>关键词(用户名/手机号/邮箱)</label>
+        <input name="keyword" placeholder="搜索关键词" />
+      </div>
+      <div>
+        <label>角色过滤</label>
+        <select name="role">
+          <option value="">全部角色</option>
+          <option value="ADMIN">ADMIN</option>
+          <option value="USER">USER</option>
+        </select>
+      </div>
+      <div>
+        <label>状态过滤</label>
+        <select name="status">
+          <option value="">全部状态</option>
+          <option value="NORMAL">NORMAL</option>
+          <option value="DISABLED">DISABLED</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div>
+        <label>页码</label>
+        <input name="page" type="number" value="1" min="1" />
+      </div>
+      <div>
+        <label>每页条数</label>
+        <input name="size" type="number" value="10" min="1" max="100" />
+      </div>
+    </div>
+    <button type="submit">查询用户列表</button>
+  </form>
+  <pre id="listUsersResult"></pre>
+  <div class="user-list" id="listUsersList"></div>
+
+  <p class="info">提示：登录成功后会自动把 token 加到请求头 Authorization: Bearer ...</p>
+  <p class="info">注意：管理员相关功能需要ADMIN角色权限才能访问</p>
+  <p class="info">功能：支持Token本地保存，页面刷新后自动恢复登录状态</p>
+</body>
+</html>
+
+

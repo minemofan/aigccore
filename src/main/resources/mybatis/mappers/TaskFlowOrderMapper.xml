@@ -22,19 +22,19 @@
         <result property="runRule" column="run_rule" javaType="java.lang.String"/>
         <result property="runRuleMode" column="run_rule_mode" javaType="java.lang.String"/>
         <result property="rootTaskId" column="root_task_id" javaType="java.lang.String"/>
-        <result property="runUpstreamTask" column="run_upstream_task" javaType="java.lang.Boolean"/>
-        <result property="runDownstreamTask" column="run_downstream_task" javaType="java.lang.Boolean"/>
+        <result property="runUpstreamTask" column="run_upstream_task" javaType="java.lang.String"/>
+        <result property="runDownstreamTask" column="run_downstream_task" javaType="java.lang.String"/>
         <result property="terminalTaskId" column="terminal_task_id" javaType="java.lang.String"/>
         <result property="chainAlias" column="chain_alias" javaType="java.lang.String"/>
         <result property="chainData" column="chain_data" javaType="java.lang.String"/>
         <result property="outBizId" column="out_biz_id" javaType="java.lang.String"/>
-        <result property="outBizFlag" column="out_biz_flag" javaType="java.lang.Boolean"/>
+        <result property="outBizFlag" column="out_biz_flag" javaType="java.lang.String"/>
         <result property="outBizData" column="out_biz_data" javaType="java.lang.String"/>
         <result property="env" column="env" javaType="java.lang.String"/>
         <result property="dt" column="dt" javaType="java.util.Date" jdbcType="TIMESTAMP"/>
         <result property="source" column="source" javaType="java.lang.String"/>
         <result property="execSystem" column="exec_system" javaType="java.lang.String"/>
-        <result property="autoTrigger" column="auto_trigger" javaType="java.lang.Boolean"/>
+        <result property="autoTrigger" column="auto_trigger" javaType="java.lang.Integer"/>
     </resultMap>
 
     <sql id="TaskFlowOrderParam">
@@ -49,14 +49,14 @@
         SELECT
         <include refid="TaskFlowOrderParam"/>
         FROM aigc_task_flow_order
-        WHERE id = #{id}
+        WHERE id = #{id,jdbcType=BIGINT}
     </select>
 
     <select id="lock" resultMap="TaskFlowOrderResult">
         SELECT
         <include refid="TaskFlowOrderParam"/>
         FROM aigc_task_flow_order
-        WHERE id = #{id}
+        WHERE id = #{id,jdbcType=BIGINT}
         FOR UPDATE NOTWAIT
     </select>
 
@@ -124,7 +124,7 @@
     <delete id="delete">
         DELETE
         FROM aigc_task_flow_order
-        WHERE id = #{id}
+        WHERE id = #{id,jdbcType=BIGINT}
     </delete>
 
     <update id="updateChainInfo" parameterType="java.util.Map">
@@ -135,7 +135,7 @@
           , run_downstream_task = #{runDownstreamTask}
           , terminal_task_id    = #{terminalTaskId}
           , ext_info            = #{extInfo}
-        WHERE id = #{id}
+        WHERE id = #{id,jdbcType=BIGINT}
     </update>
 
     <select id="page" resultMap="TaskFlowOrderResult" parameterType="java.util.Map">

@@ -10,8 +10,9 @@ import org.agent.aigccore.dao.mappers.TaskFlowOrderMapper;
 import org.agent.aigccore.model.bo.TaskFlowOrderBO;
 import org.agent.aigccore.model.po.TaskFlowOrderPO;
 import org.agent.aigccore.utils.HostUtil;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
+
+import jakarta.annotation.Resource;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -23,11 +24,11 @@ import static org.agent.aigccore.model.bo.TaskFlowOrderBO.convert;
 @Component
 public class TaskFlowOrderRepositoryImpl implements TaskFlowOrderRepository {
 
-    @Autowired
+    @Resource
     private TaskFlowOrderMapper taskFlowOrderMapper;
 
     @Override
-    public TaskFlowOrderBO load(String id, boolean lock) {
+    public TaskFlowOrderBO load(Long id, boolean lock) {
         if (lock) {
             return convert.formPO(taskFlowOrderMapper.lock(id));
         }
@@ -35,9 +36,9 @@ public class TaskFlowOrderRepositoryImpl implements TaskFlowOrderRepository {
     }
 
     @Override
-    public void updateChainInfo(String id, String rootTaskId
+    public void updateChainInfo(Long id, String rootTaskId
             , List<String> runUpstreamTask, List<String> runDownstreamTask, String terminalTaskId, String extInfo) {
-        int num = taskFlowOrderMapper.updateChainInfo(id, rootTaskId, runUpstreamTask, runDownstreamTask, terminalTaskId, extInfo);
+        int num = taskFlowOrderMapper.updateChainInfo(id, rootTaskId, String.join(",", runUpstreamTask), String.join(",", runDownstreamTask), terminalTaskId, extInfo);
         log.info("[TaskFlowOrderRepository.updateChainInfo] 更新成功！num={}", num);
     }
 

@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.agent.aigccore.dao.mappers.UserInfoMapper">
+    <resultMap id="UserInfoResult" type="org.agent.aigccore.model.po.UserInfoPO">
+        <result property="id" column="id" javaType="java.lang.Long"/>
+        <result property="userId" column="user_id" javaType="java.lang.String"/>
+        <result property="username" column="username" javaType="java.lang.String"/>
+        <result property="password" column="password" javaType="java.lang.String"/>
+        <result property="email" column="email" javaType="java.lang.String"/>
+        <result property="phone" column="phone" javaType="java.lang.String"/>
+        <result property="name" column="name" javaType="java.lang.String"/>
+        <result property="idCard" column="id_card" javaType="java.lang.String"/>
+        <result property="status" column="status" javaType="java.lang.String"/>
+        <result property="role" column="role" javaType="java.lang.String"/>
+        <result property="lastLoginTime" column="last_login_time" javaType="java.util.Date" jdbcType="TIMESTAMP"/>
+        <result property="gmtCreate" column="gmt_create" javaType="java.util.Date" jdbcType="TIMESTAMP"/>
+        <result property="gmtModified" column="gmt_modified" javaType="java.util.Date" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <sql id="UserInfoParam">
+        id, user_id, username, password, email, phone, name, id_card, status, role, last_login_time, gmt_create, gmt_modified
+    </sql>
+
+    <!-- 根据用户ID查询用户信息 -->
+    <select id="load" resultMap="UserInfoResult">
+        SELECT
+        <include refid="UserInfoParam"/>
+        FROM t_user_info
+        WHERE user_id = #{userId}
+    </select>
+
+    <!-- 根据用户名查询用户信息 -->
+    <select id="loadByUsername" resultMap="UserInfoResult">
+        SELECT
+        <include refid="UserInfoParam"/>
+        FROM t_user_info
+        WHERE username = #{username}
+    </select>
+
+    <!-- 根据邮箱查询用户信息 -->
+    <select id="loadByEmail" resultMap="UserInfoResult">
+        SELECT
+        <include refid="UserInfoParam"/>
+        FROM t_user_info
+        WHERE email = #{email}
+    </select>
+
+    <!-- 新增用户信息 -->
+    <insert id="insert" parameterType="org.agent.aigccore.model.po.UserInfoPO">
+        INSERT INTO t_user_info (user_id, username, password, email, phone, name, id_card, status, role, last_login_time, gmt_create, gmt_modified)
+        VALUES (#{userId}, #{username}, #{password}, #{email}, #{phone}, #{name}, #{idCard}, #{status}, #{role}, #{lastLoginTime}, #{gmtCreate}, #{gmtModified})
+    </insert>
+
+    <!-- 更新用户信息 -->
+    <update id="update" parameterType="org.agent.aigccore.model.po.UserInfoPO">
+        UPDATE t_user_info
+        SET username = #{username},
+            password = #{password},
+            email = #{email},
+            phone = #{phone},
+            name = #{name},
+            id_card = #{idCard},
+            status = #{status},
+            role = #{role},
+            last_login_time = #{lastLoginTime},
+            gmt_modified = #{gmtModified}
+        WHERE user_id = #{userId}
+    </update>
+
+    <!-- 分页模糊查询用户（用户名/手机号/邮箱） -->
+    <select id="searchUsers" resultMap="UserInfoResult">
+        SELECT
+        <include refid="UserInfoParam"/>
+        FROM t_user_info
+        <where>
+            <if test="keyword != null and keyword != ''">
+                (
+                    username LIKE CONCAT('%', #{keyword}, '%')
+                    OR phone LIKE CONCAT('%', #{keyword}, '%')
+                    OR email LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+            <if test="role != null and role != ''">
+                AND role = #{role}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY gmt_create DESC
+        <if test="limit != null and offset != null">
+            LIMIT #{limit} OFFSET #{offset}
+        </if>
+    </select>
+
+    <select id="countSearchUsers" resultType="long">
+        SELECT COUNT(1)
+        FROM t_user_info
+        <where>
+            <if test="keyword != null and keyword != ''">
+                (
+                    username LIKE CONCAT('%', #{keyword}, '%')
+                    OR phone LIKE CONCAT('%', #{keyword}, '%')
+                    OR email LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+            <if test="role != null and role != ''">
+                AND role = #{role}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <!-- 更新最后登录时间 -->
+    <update id="updateLastLoginTime">
+        UPDATE t_user_info
+        SET last_login_time = #{lastLoginTime}
+        WHERE user_id = #{userId}
+    </update>
+
+    <!-- 根据用户ID删除用户信息 -->
+    <delete id="delete">
+        DELETE
+        FROM t_user_info
+        WHERE user_id = #{userId}
+    </delete>
+
+    <!-- 查询所有管理员用户 -->
+    <select id="loadAdminUsers" resultMap="UserInfoResult">
+        SELECT
+        <include refid="UserInfoParam"/>
+        FROM t_user_info
+        WHERE role = 'ADMIN'
+    </select>
+
+    <!-- 重置用户密码 -->
+    <update id="resetPassword">
+        UPDATE t_user_info
+        SET password = #{newPassword}
+        WHERE user_id = #{userId}
+    </update>
+</mapper>
